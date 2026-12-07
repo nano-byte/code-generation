@@ -19,7 +19,7 @@ public class CSharpEnumValue(string name)
     /// <summary>
     /// A summary used for an XML documentation comment.
     /// </summary>
-    public string? Summary { get; set; }
+    public CSharpSummary? Summary { get; set; }
 
     /// <summary>
     /// An explicit underlying integer value. If <c>null</c>, the C# compiler assigns one automatically.

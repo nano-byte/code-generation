@@ -25,7 +25,7 @@ public class CSharpProperty(CSharpIdentifier type, string name)
     /// <summary>
     /// A summary used for an XML documentation comment.
     /// </summary>
-    public string? Summary { get; set; }
+    public CSharpSummary? Summary { get; set; }
 
     /// <summary>
     /// Attributes to apply to the property.

@@ -1,4 +1,6 @@
-﻿namespace NanoByte.CodeGeneration;
+﻿using AwesomeAssertions;
+
+namespace NanoByte.CodeGeneration;
 
 public class CSharpEnumFacts : CSharpTypeFactsBase
 {
@@ -50,6 +52,59 @@ namespace Namespace1
         Value2
     }
 }");
+    }
+
+    [Fact]
+    public void EscapesTextSummaries()
+    {
+        Assert(new CSharpEnum(new CSharpIdentifier("Namespace1", "MyEnum"))
+        {
+            Summary = "Compares a < b && c > d\r\n<b>not bold</b>",
+            Values = {new CSharpEnumValue("Value1")}
+        }, @"namespace Namespace1
+{
+    /// <summary>
+    /// Compares a &lt; b &amp;&amp; c &gt; d
+    /// &lt;b&gt;not bold&lt;/b&gt;
+    /// </summary>
+    public enum MyEnum
+    {
+        Value1
+    }
+}");
+    }
+
+    [Fact]
+    public void GeneratesXmlSummaries()
+    {
+        Assert(new CSharpEnum(new CSharpIdentifier("Namespace1", "MyEnum"))
+        {
+            Summary = CSharpSummary.FromXml("Uses <c>List&lt;T&gt;</c>, <b>x</b>y and a&amp;b.\n<para>See <see href=\"https://example.com/\">docs</see>.</para>"),
+            Values =
+            {
+                new CSharpEnumValue("Value1") {Summary = CSharpSummary.FromXml("<b>Bold</b>")}
+            }
+        }, @"namespace Namespace1
+{
+    /// <summary>
+    /// Uses <c>List&lt;T&gt;</c>, <b>x</b>y and a&amp;b.
+    /// <para>See <see href=""https://example.com/"">docs</see>.</para>
+    /// </summary>
+    public enum MyEnum
+    {
+        /// <summary>
+        /// <b>Bold</b>
+        /// </summary>
+        Value1
+    }
+}");
+    }
+
+    [Fact]
+    public void RejectsMalformedXmlSummaries()
+    {
+        var action = () => CSharpSummary.FromXml("<b>unclosed");
+        action.Should().Throw<ArgumentException>();
     }
 
     [Fact]

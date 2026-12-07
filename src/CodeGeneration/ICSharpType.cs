@@ -16,7 +16,7 @@ public interface ICSharpType
     /// <summary>
     /// A summary used for an XML documentation comment.
     /// </summary>
-    string? Summary { get; set; }
+    CSharpSummary? Summary { get; set; }
 
     /// <summary>
     /// Attributes to apply to the type.

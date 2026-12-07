@@ -15,7 +15,7 @@ public abstract class CSharpType(CSharpIdentifier identifier) : ICSharpType
     public CSharpIdentifier Identifier { get; } = identifier ?? throw new ArgumentNullException(nameof(identifier));
 
     /// <inheritdoc/>
-    public string? Summary { get; set; }
+    public CSharpSummary? Summary { get; set; }
 
     /// <inheritdoc/>
     public List<CSharpAttribute> Attributes { get; } = new();

@@ -30,7 +30,7 @@ public class CSharpMethod(CSharpIdentifier returnType, string name)
     /// <summary>
     /// A summary used for an XML documentation comment.
     /// </summary>
-    public string? Summary { get; set; }
+    public CSharpSummary? Summary { get; set; }
 
     /// <summary>
     /// The interface to explicitly implement this method for; <c>null</c> for a regular member.
