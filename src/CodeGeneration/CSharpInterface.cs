@@ -48,7 +48,7 @@ public class CSharpInterface(CSharpIdentifier identifier) : CSharpType(identifie
     /// Returns a Roslyn syntax for the type.
     /// </summary>
     protected virtual TypeDeclarationSyntax GetTypeDeclaration()
-        => InterfaceDeclaration(Identifier.Name);
+        => InterfaceDeclaration(Identifier.Name.ToIdentifierToken(isType: true));
 
     /// <inheritdoc/>
     protected override ISet<string> GetNamespaces()

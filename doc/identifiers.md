@@ -50,3 +50,7 @@ Types are referenced by their short names. When a short name would be ambiguous 
 - a type has the same name as a namespace that is visible from the generated type.
 
 Only types and namespaces that are part of your model are considered. Expressions you provide as strings (e.g. <xref:NanoByte.CodeGeneration.CSharpMethod.BodyExpression>) are emitted as-is.
+
+## Keywords
+
+Names that are C# keywords are automatically escaped, e.g. a property named `class` is emitted as `@class`. Specify names without the `@`. In expressions you provide as strings you need to escape keywords yourself.

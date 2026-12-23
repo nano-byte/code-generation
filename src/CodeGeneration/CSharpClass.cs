@@ -43,7 +43,7 @@ public class CSharpClass(CSharpIdentifier identifier) : CSharpInterface(identifi
 
     /// <inheritdoc/>
     protected override TypeDeclarationSyntax GetTypeDeclaration()
-        => ClassDeclaration(Identifier.Name);
+        => ClassDeclaration(Identifier.Name.ToIdentifierToken(isType: true));
 
     /// <inheritdoc/>
     protected override IEnumerable<BaseTypeSyntax> GetBaseTypes()

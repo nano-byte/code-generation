@@ -44,7 +44,7 @@ public class CSharpObjectCreation(CSharpIdentifier type)
     /// Returns a Roslyn syntax for a constructor declaration that forwards these parameters to a base constructor call.
     /// </summary>
     internal ConstructorDeclarationSyntax ToDeclarationSyntax(string typeName)
-        => ConstructorDeclaration(Identifier(typeName))
+        => ConstructorDeclaration(typeName.ToIdentifierToken(isType: true))
           .AddModifiers(Token(SyntaxKind.PublicKeyword))
           .WithParameterList(GetParameterList())
           .WithInitializer(ConstructorInitializer(SyntaxKind.BaseConstructorInitializer, GetArgumentList(thisKeyword: false)))

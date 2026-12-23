@@ -16,11 +16,30 @@ internal static class NameExtensions
     private const string NamespaceAnnotation = "NanoByte.CodeGeneration.Namespace";
 
     /// <summary>
+    /// Returns a Roslyn identifier token for the <paramref name="name"/>. Prepends an <c>@</c> if it is a C# keyword.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="isType">Indicates whether this is the name of a type. These can also clash with contextual keywords such as <c>record</c>.</param>
+    public static SyntaxToken ToIdentifierToken(this string name, bool isType = false)
+        => name.IsKeyword(isType)
+            ? VerbatimIdentifier(TriviaList(ElasticMarker), name, name, TriviaList(ElasticMarker))
+            : Identifier(name);
+
+    /// <summary>
+    /// Indicates whether the <paramref name="name"/> is a C# keyword.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <param name="includeContextual">Indicates whether to also include contextual keywords such as <c>record</c>.</param>
+    public static bool IsKeyword(this string name, bool includeContextual = false)
+        => SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None
+        || (includeContextual && SyntaxFacts.GetContextualKeywordKind(name) != SyntaxKind.None);
+
+    /// <summary>
     /// Returns a Roslyn syntax for a namespace.
     /// </summary>
     public static NameSyntax ToNamespaceSyntax(this string ns)
         => ns.Split('.')
-             .Select(NameSyntax (x) => IdentifierName(x))
+             .Select(NameSyntax (x) => IdentifierName(x.ToIdentifierToken()))
              .Aggregate((left, right) => QualifiedName(left, (SimpleNameSyntax)right));
 
     /// <summary>

@@ -30,13 +30,9 @@ public partial class CSharpIdentifier
     private static TypeSyntax? GetPredefinedType(string name)
         => name switch
         {
-            "bool" => PredefinedType(Token(SyntaxKind.BoolKeyword)),
-            "int" => PredefinedType(Token(SyntaxKind.IntKeyword)),
-            "long" => PredefinedType(Token(SyntaxKind.LongKeyword)),
-            "float" => PredefinedType(Token(SyntaxKind.FloatKeyword)),
-            "double" => PredefinedType(Token(SyntaxKind.DoubleKeyword)),
-            "string" => PredefinedType(Token(SyntaxKind.StringKeyword)),
-            "object" => PredefinedType(Token(SyntaxKind.ObjectKeyword)),
+            "bool" or "byte" or "sbyte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong"
+                or "float" or "double" or "decimal" or "char" or "string" or "object" or "void"
+                => PredefinedType(Token(SyntaxFacts.GetKeywordKind(name))),
             _ => null
         };
 }

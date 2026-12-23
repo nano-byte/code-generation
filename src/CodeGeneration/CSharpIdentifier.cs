@@ -70,7 +70,7 @@ public partial class CSharpIdentifier
     /// </summary>
     internal TypeSyntax ToSyntax()
     {
-        var type = TypeArguments.Count == 0
+        var type = string.IsNullOrEmpty(Namespace) && TypeArguments.Count == 0
             ? GetPredefinedType(Name) ?? ToNameSyntax()
             : ToNameSyntax();
 
@@ -82,8 +82,11 @@ public partial class CSharpIdentifier
     /// </summary>
     internal NameSyntax ToNameSyntax()
     {
+        // Without a namespace this may be a contextual keyword used as a type, such as "dynamic" or "nint"
+        bool escapeContextual = !string.IsNullOrEmpty(Namespace);
+
         // Names of nested types contain dots
-        var parts = Name.Split('.').Select(x => Identifier(x)).ToList();
+        var parts = Name.Split('.').Select(x => x.ToIdentifierToken(escapeContextual)).ToList();
 
         SimpleNameSyntax last = TypeArguments.Count == 0
             ? IdentifierName(parts.Last())

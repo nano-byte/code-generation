@@ -18,7 +18,7 @@ public class CSharpEnum(CSharpIdentifier identifier) : CSharpType(identifier)
 
     /// <inheritdoc/>
     protected override MemberDeclarationSyntax GetMemberDeclaration()
-        => EnumDeclaration(Identifier.Name)
+        => EnumDeclaration(Identifier.Name.ToIdentifierToken(isType: true))
           .AddModifiers(Token(SyntaxKind.PublicKeyword))
           .WithMembers(SeparatedList(Values.Select(value => value.ToSyntax())));
 

@@ -66,7 +66,7 @@ public class CSharpMethod(CSharpIdentifier returnType, string name)
     /// <param name="makePublic">Controls whether to make the method public or not. Ignored if <see cref="ExplicitInterface"/> is set.</param>
     internal MethodDeclarationSyntax ToSyntax(bool makePublic = false)
     {
-        var declaration = MethodDeclaration(ReturnType.ToSyntax(), Identifier(Name))
+        var declaration = MethodDeclaration(ReturnType.ToSyntax(), Name.ToIdentifierToken())
            .WithParameterList(ParameterList(SeparatedList(Parameters.Select(x => x.ToParameterSyntax()))));
 
         // Explicit interface implementations may not have access modifiers

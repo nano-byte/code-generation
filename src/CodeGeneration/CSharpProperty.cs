@@ -90,7 +90,7 @@ public class CSharpProperty(CSharpIdentifier type, string name)
     /// <param name="makePublic">Controls whether to make the property public or not.</param>
     internal PropertyDeclarationSyntax ToSyntax(bool makePublic = false)
     {
-        var declaration = PropertyDeclaration(Type.ToSyntax(), Identifier(Name));
+        var declaration = PropertyDeclaration(Type.ToSyntax(), Name.ToIdentifierToken());
 
         if (makePublic)
         {

@@ -5,14 +5,15 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace NanoByte.CodeGeneration;
 
 /// <summary>
-/// Ensures that names that collide with each other result in valid code.
+/// Ensures that names that are C# keywords or collide with each other result in valid code.
 /// </summary>
 public class NamingFacts : CSharpTypeFactsBase
 {
     private static readonly CSharpIdentifier
         _myClass = new("Namespace1", "MyClass"),
         _threadingTimer = new("System.Threading", "Timer"),
-        _timersTimer = new("System.Timers", "Timer");
+        _timersTimer = new("System.Timers", "Timer"),
+        _void = new(null, "void");
 
     private static readonly List<MetadataReference> _references =
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
@@ -36,6 +37,114 @@ public class NamingFacts : CSharpTypeFactsBase
                          .Where(x => x.Severity == DiagnosticSeverity.Error)
                          .Should().BeEmpty();
     }
+
+    [Fact]
+    public void EscapesKeywordsInMembers()
+        => AssertCompiles(new CSharpClass(new("Namespace1.event", "class"))
+        {
+            BaseConstructor = new(new("Other.namespace", "base"))
+            {
+                Parameters =
+                {
+                    new(CSharpIdentifier.Int, "in"),
+                    new(CSharpIdentifier.Int, "out") {Value = 1}
+                }
+            },
+            Properties = {new(CSharpIdentifier.Int, "object") {HasSetter = true}},
+            Methods =
+            {
+                new(CSharpIdentifier.Int, "return")
+                {
+                    Parameters = {new(CSharpIdentifier.Int, "params")},
+                    BodyExpression = "@params"
+                }
+            }
+        }, @"using Other.@namespace;
+
+namespace Namespace1.@event
+{
+    public partial class @class : @base
+    {
+        public @class(int @in) : base(@in, @out: 1)
+        {
+        }
+
+        public int @object { get; set; }
+
+        public int @return(int @params) => @params;
+    }
+}", additionalCode: "namespace Other.@namespace { public class @base { public @base(int @in, int @out) {} } }");
+
+    [Fact]
+    public void EscapesKeywordsInEnums()
+        => AssertCompiles(new CSharpEnum(new("Namespace1", "enum"))
+        {
+            Values = {new("default"), new("Normal"), new("value")}
+        }, @"namespace Namespace1
+{
+    public enum @enum
+    {
+        @default,
+        Normal,
+        value
+    }
+}");
+
+    [Fact]
+    public void EscapesKeywordsInAttributes()
+        => AssertCompiles(new CSharpClass(_myClass)
+        {
+            Attributes = {new(new("Attributes", "classAttribute")) {NamedArguments = {("static", 1)}}}
+        }, @"using Attributes;
+
+namespace Namespace1
+{
+    [classAttribute(@static = 1)]
+    public partial class MyClass
+    {
+    }
+}", additionalCode: "namespace Attributes { public class classAttribute : System.Attribute { public int @static; } }");
+
+    [Fact]
+    public void EscapesContextualKeywordsOnlyInTypeNames()
+        => AssertCompiles(new CSharpClass(new("Namespace1", "record"))
+        {
+            Properties =
+            {
+                new(new("Models", "required"), "value"),
+                new(new(null, "dynamic"), "Dynamic"),
+                new(new(null, "nint"), "NativeInt")
+            }
+        }, @"using Models;
+
+namespace Namespace1
+{
+    public partial class @record
+    {
+        public @required value { get; }
+        public dynamic Dynamic { get; }
+        public nint NativeInt { get; }
+    }
+}", additionalCode: "namespace Models { public class @required {} }");
+
+    [Fact]
+    public void DoesNotEscapeBuiltInTypes()
+        => AssertCompiles(new CSharpInterface(new("Namespace1", "IMyInterface"))
+        {
+            Methods = {new(_void, "Do") {Parameters = {new(new(null, "decimal"), "a"), new(new(null, "byte", nullable: true), "b")}}}
+        }, @"namespace Namespace1
+{
+    public partial interface IMyInterface
+    {
+        void Do(decimal a, byte? b);
+    }
+}");
+
+    [Fact]
+    public void EscapedNamesHaveUnescapedValue()
+        => new CSharpClass(new("Namespace1", "class")).ToSyntax()
+                                                      .DescendantTokens()
+                                                      .Should().Contain(x => x.Text == "@class" && x.ValueText == "class");
 
     [Fact]
     public void QualifiesTypesWithSameName()

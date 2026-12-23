@@ -42,7 +42,7 @@ public class CSharpEnumValue(string name)
     /// </summary>
     internal EnumMemberDeclarationSyntax ToSyntax()
     {
-        var declaration = EnumMemberDeclaration(Identifier(Name))
+        var declaration = EnumMemberDeclaration(Name.ToIdentifierToken())
                          .WithAttributeLists(List(Attributes.Select(x => x.ToSyntax())))
                          .WithDocumentation(Summary);
         if (Value is {} value)

@@ -55,7 +55,7 @@ public class CSharpParameter(CSharpIdentifier type, string name)
     /// Returns a Roslyn syntax for declaring the parameter.
     /// </summary>
     internal ParameterSyntax ToParameterSyntax()
-        => Parameter(Identifier(Name)).WithType(Type.ToSyntax());
+        => Parameter(Name.ToIdentifierToken()).WithType(Type.ToSyntax());
 
     /// <summary>
     /// Returns a Roslyn syntax for setting a value for the parameter.
@@ -63,9 +63,9 @@ public class CSharpParameter(CSharpIdentifier type, string name)
     internal ArgumentSyntax ToArgumentSyntax()
         => Value switch
         {
-            CSharpObjectCreation objectCreation => Argument(objectCreation.ToInvocationSyntax()).WithNameColon(NameColon(IdentifierName(Name))),
-            _ when HasLiteralValue => Argument(Value!.ToLiteralSyntax()).WithNameColon(NameColon(IdentifierName(Name))),
-            _ => Argument(IdentifierName(Name))
+            CSharpObjectCreation objectCreation => Argument(objectCreation.ToInvocationSyntax()).WithNameColon(NameColon(IdentifierName(Name.ToIdentifierToken()))),
+            _ when HasLiteralValue => Argument(Value!.ToLiteralSyntax()).WithNameColon(NameColon(IdentifierName(Name.ToIdentifierToken()))),
+            _ => Argument(IdentifierName(Name.ToIdentifierToken()))
         };
 
     /// <summary>

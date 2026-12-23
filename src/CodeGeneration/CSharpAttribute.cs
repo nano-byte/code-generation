@@ -67,7 +67,7 @@ public class CSharpAttribute(CSharpIdentifier identifier)
             yield return AttributeArgument(ToExpressionSyntax(value));
 
         foreach ((string name, var value) in NamedArguments)
-            yield return AttributeArgument(ToExpressionSyntax(value)).WithNameEquals(NameEquals(name));
+            yield return AttributeArgument(ToExpressionSyntax(value)).WithNameEquals(NameEquals(IdentifierName(name.ToIdentifierToken())));
     }
 
     private static ExpressionSyntax ToExpressionSyntax(object value)
@@ -76,7 +76,11 @@ public class CSharpAttribute(CSharpIdentifier identifier)
             : value.ToLiteralSyntax();
 
     private static string TrimAttributeSuffix(string name)
-        => name.EndsWith("Attribute")
-            ? name.Remove(name.Length - "Attribute".Length)
-            : name;
+    {
+        if (!name.EndsWith("Attribute")) return name;
+
+        // The C# compiler does not try appending the suffix to names escaped with an @
+        string trimmed = name.Remove(name.Length - "Attribute".Length);
+        return trimmed.IsKeyword(includeContextual: true) ? name : trimmed;
+    }
 }
