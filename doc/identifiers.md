@@ -40,3 +40,13 @@ var endpoint = new CSharpIdentifier("TypedRest.Endpoints.Generic", "ICollectionE
 - `ToNullable()` returns a copy with <xref:NanoByte.CodeGeneration.CSharpIdentifier.Nullable> set to `true`.
 - `ToNonNullable()` returns a copy with <xref:NanoByte.CodeGeneration.CSharpIdentifier.Nullable> set to `false`. Useful for stripping nullability off a type that flows in from elsewhere, e.g. a collection property that is always initialized.
 - `ToInterface()` returns a copy with an `I` prepended to the name. Useful when generating matching interface types alongside classes.
+
+## Name collisions
+
+Types are referenced by their short names. When a short name would be ambiguous or refer to something else, a fully qualified name such as `global::System.Timers.Timer` is emitted instead. This happens when:
+
+- types with the same name from different namespaces are used together,
+- a type has the same name as the type being generated or another type used from its namespace, or
+- a type has the same name as a namespace that is visible from the generated type.
+
+Only types and namespaces that are part of your model are considered. Expressions you provide as strings (e.g. <xref:NanoByte.CodeGeneration.CSharpMethod.BodyExpression>) are emitted as-is.

@@ -32,11 +32,12 @@ public abstract class CSharpType(CSharpIdentifier identifier) : ICSharpType
 
         var member = GetMemberDeclaration()
                     .WithAttributeLists(List(Attributes.Select(x => x.ToSyntax())))
-                    .WithDocumentation(Summary);
+                    .WithDocumentation(Summary)
+                    .QualifyCollidingNames(Identifier, namespaces);
 
         var unit = CompilationUnit()
-                  .WithUsings(List(namespaces.Select(x => UsingDirective(IdentifierName(x)))))
-                  .AddMembers((Identifier.Namespace == null) ? member : NamespaceDeclaration(IdentifierName(Identifier.Namespace)).AddMembers(member))
+                  .WithUsings(List(namespaces.Select(x => UsingDirective(x.ToNamespaceSyntax()))))
+                  .AddMembers((Identifier.Namespace == null) ? member : NamespaceDeclaration(Identifier.Namespace.ToNamespaceSyntax()).AddMembers(member))
                   .NormalizeWhitespace();
 
         // Must be applied after NormalizeWhitespace(), which would otherwise reflow the directive

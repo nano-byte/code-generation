@@ -52,7 +52,7 @@ public class CSharpAttribute(CSharpIdentifier identifier)
     /// </summary>
     internal AttributeListSyntax ToSyntax()
     {
-        var attribute = Attribute(IdentifierName(TrimAttributeSuffix(Identifier.Name)));
+        var attribute = Attribute(new CSharpIdentifier(Identifier.Namespace, TrimAttributeSuffix(Identifier.Name)).ToNameSyntax());
 
         var arguments = GetArguments().ToList();
         if (arguments.Count != 0)

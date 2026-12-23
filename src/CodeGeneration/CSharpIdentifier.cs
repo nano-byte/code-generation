@@ -70,9 +70,9 @@ public partial class CSharpIdentifier
     /// </summary>
     internal TypeSyntax ToSyntax()
     {
-        TypeSyntax type = TypeArguments.Count == 0
-            ? GetPredefinedType(Name) ?? IdentifierName(Name)
-            : GenericName(Identifier(Name)).WithTypeArgumentList(TypeArgumentList(SeparatedList(TypeArguments.Select(x => x.ToSyntax()))));
+        var type = TypeArguments.Count == 0
+            ? GetPredefinedType(Name) ?? ToNameSyntax()
+            : ToNameSyntax();
 
         return Nullable ? NullableType(type) : type;
     }
@@ -81,9 +81,20 @@ public partial class CSharpIdentifier
     /// Returns a Roslyn syntax for the type identifier as a name (e.g. for an explicit interface specifier).
     /// </summary>
     internal NameSyntax ToNameSyntax()
-        => TypeArguments.Count == 0
-            ? IdentifierName(Name)
-            : GenericName(Identifier(Name)).WithTypeArgumentList(TypeArgumentList(SeparatedList(TypeArguments.Select(x => x.ToSyntax()))));
+    {
+        // Names of nested types contain dots
+        var parts = Name.Split('.').Select(x => Identifier(x)).ToList();
+
+        SimpleNameSyntax last = TypeArguments.Count == 0
+            ? IdentifierName(parts.Last())
+            : GenericName(parts.Last()).WithTypeArgumentList(TypeArgumentList(SeparatedList(TypeArguments.Select(x => x.ToSyntax()))));
+
+        return parts.Take(parts.Count - 1)
+                    .Select(SimpleNameSyntax (x) => IdentifierName(x))
+                    .Append(last)
+                    .Aggregate<SimpleNameSyntax, NameSyntax?>(null, (left, right) => left == null ? right : QualifiedName(left, right))!
+                    .WithNamespace(Namespace);
+    }
 
     /// <summary>
     /// Returns a copy of the identifier with <see cref="Nullable"/> set to <c>true</c>.
